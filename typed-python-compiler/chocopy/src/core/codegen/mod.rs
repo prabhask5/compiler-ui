@@ -458,27 +458,19 @@ pub fn gen_object(
     for chunk in &code_set.chunks {
         debug.add_chunk(chunk);
 
-        let section;
-        let align;
-        let kind;
-        match chunk.extra {
-            ChunkExtra::Procedure(_) => {
-                section = text_section;
-                align = 1;
-                kind = SymbolKind::Text;
-            }
+        let (section, align, kind) = match chunk.extra {
+            ChunkExtra::Procedure(_) => (text_section, 1, SymbolKind::Text),
             ChunkExtra::Data { writable } => {
-                section = if writable {
+                let section = if writable {
                     data_section
                 } else if chunk.links.is_empty() {
                     ro_section
                 } else {
                     ro_reloc_section
                 };
-                align = 8;
-                kind = SymbolKind::Data;
+                (section, 8, SymbolKind::Data)
             }
-        }
+        };
 
         let scope = if chunk.name == BUILTIN_CHOCOPY_MAIN {
             SymbolScope::Linkage
