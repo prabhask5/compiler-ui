@@ -205,5 +205,6 @@ pub fn error_top_return() -> String {
 }
 
 pub fn error_str_index_assign() -> String {
-    "Cannot assign to a `str` index. Strings are immutable — only lists support index assignment.".to_owned()
+    "Cannot assign to a `str` index. Strings are immutable — only lists support index assignment."
+        .to_owned()
 }

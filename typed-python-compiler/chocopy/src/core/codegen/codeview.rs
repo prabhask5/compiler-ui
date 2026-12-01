@@ -80,7 +80,7 @@ impl VecWriter for Vec<u8> {
         self.push(value)
     }
     fn align4(&mut self) {
-        while self.len() % 4 != 0 {
+        while !self.len().is_multiple_of(4) {
             self.push(0)
         }
     }
@@ -438,8 +438,7 @@ impl DebugWriter for Codeview {
         let fields_id = self.write_leaf(LeafType::FieldList, fields);
 
         let mut storage_type = vec![];
-        storage_type
-            .write_u16(class_debug.attributes.len() as u16 + NUM_OBJECT_HEADERS as u16); // element count
+        storage_type.write_u16(class_debug.attributes.len() as u16 + NUM_OBJECT_HEADERS as u16); // element count
         storage_type.write_u16(0); // no flag
         storage_type.write_u32(fields_id);
         storage_type.write_u32(0); // derived

@@ -12,3 +12,7 @@ vite.config.ts.timestamp-*
 # Rust / WASM build artifacts
 wasm/target
 wasm/pkg/.gitignore
+
+# Built by scripts/build-wasm.sh (Dockerfile, CI, npm run wasm); never committed
+static/wasm/
+wasm/pkg/

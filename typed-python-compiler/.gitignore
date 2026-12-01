@@ -2,10 +2,6 @@
 target/
 **/*.rs.bk
 
-# === Rustup temp and cache ===
-/Cargo.lock
-!*/Cargo.lock
-
 # === IDEs and editors ===
 # VSCode
 .vscode/

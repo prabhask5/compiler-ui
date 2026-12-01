@@ -1,0 +1,56 @@
+# CI stages for the shared pipeline (github.com/prabhask5/standards, README "tests/ci.toml").
+version = 1
+
+[quick]
+run = ["npm run format:check", "npm run lint", "cargo fmt --manifest-path typed-python-compiler/Cargo.toml --all --check"]
+
+[[stage]]
+name = "web-static"
+retry = 0
+setup = ["node"]
+before = ["npm ci"]
+run = ["npm run format:check", "npm run lint", "npx svelte-kit sync", "npm run check", "npm run dead-code"]
+
+[[stage]]
+name = "rust"
+retry = 0
+setup = ["rust"]
+run = [
+  "cargo fmt --manifest-path typed-python-compiler/Cargo.toml --all --check",
+  "cargo fmt --manifest-path wasm/Cargo.toml --check",
+  "cargo clippy --manifest-path typed-python-compiler/Cargo.toml --workspace --all-targets --release --locked -- -D warnings",
+  "cargo test --manifest-path typed-python-compiler/Cargo.toml --workspace --release --locked",
+]
+
+[[stage]]
+name = "compiler-corpus"
+setup = ["rust", "python"]
+run = ["cargo build --manifest-path typed-python-compiler/Cargo.toml --release --locked", "python3 -m unittest -v tests.test_compiler_corpus"]
+env = { CHOCOPY = "typed-python-compiler/target/release/chocopy" }
+covers = ["tests/test_compiler_corpus.py"]
+
+[[stage]]
+name = "interpreter-corpus"
+setup = ["rust", "node"]
+before = ["npm ci", "npx svelte-kit sync"]
+run = ["cargo build --manifest-path typed-python-compiler/Cargo.toml --release --locked", "npx vitest run --config tests/vitest.config.ts"]
+env = { CHOCOPY = "typed-python-compiler/target/release/chocopy" }
+covers = ["tests/interpreter/*.test.ts"]
+
+[[stage]]
+name = "web-build"
+retry = 0
+setup = ["rust", "node"]
+before = ["npm ci"]
+run = ["scripts/build-wasm.sh", "npm run build"]
+
+[[stage]]
+name = "image"
+timeout = 30
+setup = ["buildx"]
+run = "tests/image.test.sh"
+covers = ["tests/image.test.sh"]
+
+[sync]
+# The corpus programs are inputs to the corpus tests, not tests of their own.
+ignore = ["tests/compiler/**"]

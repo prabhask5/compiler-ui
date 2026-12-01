@@ -18,11 +18,14 @@ To build the main compiler and standard library, run this in the base directory:
 cargo build
 ```
 
-Then use the compiler on the provided input files in the test/ directory, like so:
+Then use the compiler, for example on the reference programs in `../tests/compiler/` (pa1 parser, pa2 type checker, pa3 code generation), like so:
 
 ```bash
-# Compile to executable output.exe, this compiler autodetects for your platform.
+# Compile to executable output.exe, this compiler autodetects for your platform (x86-64; needs a C compiler to link).
 cargo run input.py output.exe
+
+# The same, linking the C runtime statically.
+cargo run input.py output.exe -s
 
 # Compile to object file output.o.
 cargo run input.py output.o --obj

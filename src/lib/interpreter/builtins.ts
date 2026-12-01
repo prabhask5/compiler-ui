@@ -13,7 +13,7 @@
  */
 
 import type { Value } from './values';
-import { intVal, strVal, noneVal, displayValue } from './values';
+import { intVal, strVal, noneVal, displayValue, RuntimeError } from './values';
 
 /**
  * Abstraction layer for interpreter I/O operations.
@@ -62,9 +62,11 @@ export interface IOHandler {
  */
 export function builtinPrint(args: Value[], io: IOHandler): Value {
   if (args.length !== 1) {
-    io.onError('print() takes exactly 1 argument');
-    return noneVal();
+    throw new RuntimeError('Invalid argument: print() takes exactly 1 argument');
   }
+  // ChocoPy's print accepts int, bool and str values; None is a runtime error, as natively.
+  if (args[0].kind === 'none')
+    throw new RuntimeError('Invalid argument: print() cannot print None');
   io.onOutput(displayValue(args[0]));
   return noneVal();
 }
@@ -82,8 +84,7 @@ export function builtinPrint(args: Value[], io: IOHandler): Value {
  */
 export async function builtinInput(args: Value[], io: IOHandler): Promise<Value> {
   if (args.length !== 0) {
-    io.onError('input() takes no arguments');
-    return strVal('');
+    throw new RuntimeError('Invalid argument: input() takes no arguments');
   }
   const result = await io.onInput();
   return strVal(result);
@@ -97,12 +98,11 @@ export async function builtinInput(args: Value[], io: IOHandler): Promise<Value>
  *
  * @param args - The evaluated argument values passed to `len()`.
  * @param io - The I/O handler for error reporting.
- * @returns An {@link intVal | integer Value} containing the length, or `0` on error.
+ * @returns An {@link intVal | integer Value} containing the length, or throws {@link RuntimeError} (`Invalid argument`), which ends the program.
  */
-export function builtinLen(args: Value[], io: IOHandler): Value {
+export function builtinLen(args: Value[], _io: IOHandler): Value {
   if (args.length !== 1) {
-    io.onError('len() takes exactly 1 argument');
-    return intVal(0);
+    throw new RuntimeError('Invalid argument: len() takes exactly 1 argument');
   }
   const arg = args[0];
   if (arg.kind === 'str') {
@@ -111,6 +111,5 @@ export function builtinLen(args: Value[], io: IOHandler): Value {
   if (arg.kind === 'list') {
     return intVal(arg.elements.length);
   }
-  io.onError('len() argument must be a string or list');
-  return intVal(0);
+  throw new RuntimeError('Invalid argument: len() needs a string or a list');
 }

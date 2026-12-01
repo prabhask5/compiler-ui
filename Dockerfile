@@ -1,10 +1,18 @@
-# ---- build: SvelteKit static site (the Rust compiler is prebuilt WASM in static/wasm) ----
+# ---- wasm: the Rust compiler built for the browser (scripts/build-wasm.sh) ----
+FROM rust:1-bookworm AS wasm
+WORKDIR /src
+COPY scripts/build-wasm.sh scripts/
+COPY wasm/ wasm/
+COPY typed-python-compiler/ typed-python-compiler/
+RUN scripts/build-wasm.sh
+
+# ---- build: SvelteKit static site ----
 FROM node:22-bookworm-slim AS build
 WORKDIR /app
-ENV HUSKY=0
 COPY package.json package-lock.json .npmrc ./
 RUN npm ci
 COPY . .
+COPY --from=wasm /src/static/wasm static/wasm
 RUN npm run build
 
 # ---- serve: plain nginx ----

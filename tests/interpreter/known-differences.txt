@@ -1,0 +1,2 @@
+# pa3 programs whose output in the playground interpreter differs from the native executable, and why.
+# Format: <file> — <reason>. tests/interpreter/corpus.test.ts fails if a listed program starts matching.

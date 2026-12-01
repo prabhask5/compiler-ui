@@ -24,10 +24,8 @@ fn always_return(statements: &[Stmt]) -> bool {
                 then_body,
                 else_body,
                 ..
-            }) => {
-                if always_return(then_body) && always_return(else_body) {
-                    return true;
-                }
+            }) if always_return(then_body) && always_return(else_body) => {
+                return true;
             }
             _ => (),
         }
@@ -128,12 +126,12 @@ fn check_func(
     }
 
     // semantic rule: 9
-    if let TypeAnnotation::ClassType(c) = &f.return_type {
-        if matches!(c.class_name.as_str(), "int" | "str" | "bool") && !always_return(&f.statements)
-        {
-            let msg = error_return(&f.name.name);
-            f.name.add_error(errors, msg);
-        }
+    if let TypeAnnotation::ClassType(c) = &f.return_type
+        && matches!(c.class_name.as_str(), "int" | "str" | "bool")
+        && !always_return(&f.statements)
+    {
+        let msg = error_return(&f.name.name);
+        f.name.add_error(errors, msg);
     }
 
     // recursion
@@ -327,45 +325,5 @@ pub fn check(mut ast: Program) -> Program {
     ast
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use std::io::{Write, stdout};
-    #[test]
-    fn sample() {
-        let mut passed = true;
-        let test_dirs = ["test/pa2", "test/original/pa2"];
-        for dir in &test_dirs {
-            println!("Testing Directory {}", dir);
-            let mut files = std::fs::read_dir(dir)
-                .unwrap()
-                .map(|f| f.unwrap())
-                .filter(|f| f.file_name().to_str().unwrap().ends_with(".ast"))
-                .map(|f| f.path())
-                .collect::<Vec<_>>();
-            files.sort();
-
-            for ast_file in files {
-                let mut typed_file = ast_file.clone();
-                let mut file_name = ast_file.file_name().unwrap().to_owned();
-                print!("Testing {} ---- ", file_name.to_str().unwrap());
-                stdout().flush().unwrap();
-                file_name.push(".typed");
-                typed_file.set_file_name(file_name);
-                let ast_string = String::from_utf8(std::fs::read(ast_file).unwrap()).unwrap();
-                let typed_string = String::from_utf8(std::fs::read(typed_file).unwrap()).unwrap();
-                let ast = serde_json::from_str::<Program>(&ast_string).unwrap();
-                let mut typed = serde_json::from_str::<Program>(&typed_string).unwrap();
-                let result = check(ast);
-                typed.errors.sort();
-                if result == typed {
-                    println!("\x1b[32mOK\x1b[0m");
-                } else {
-                    println!("\x1b[31mError\x1b[0m");
-                    passed = false;
-                }
-            }
-        }
-        assert!(passed);
-    }
-}
+// The reference corpus (tests/compiler/pa1-pa3) is run by tests/test_compiler_corpus.py at the
+// repository root, against the built compiler.

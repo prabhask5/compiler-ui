@@ -23,7 +23,7 @@ For compiler internals (lexer, parser, type checker, code generator), see [typed
 
 ## How It Works
 
-The Rust compiler is compiled to WebAssembly via `wasm-pack`. It handles parsing, type checking, and x86-64 code generation entirely in the browser. The typed AST is rendered as an interactive tree, and the generated machine code is disassembled with `iced-x86` for the assembly view. A TypeScript tree-walking interpreter executes the typed AST directly — no server required.
+The Rust compiler is compiled to WebAssembly with `wasm-bindgen` (`scripts/build-wasm.sh`). It handles parsing, type checking, and x86-64 code generation entirely in the browser. The typed AST is rendered as an interactive tree, and the generated machine code is disassembled with `iced-x86` for the assembly view. A TypeScript tree-walking interpreter executes the typed AST directly — no server required.
 
 ```
 Source Code → WASM Module → Typed AST JSON → TypeScript Interpreter → Console Output
@@ -36,45 +36,18 @@ Source Code → WASM Module → Typed AST JSON → TypeScript Interpreter → Co
 ## Tech Stack
 
 - **Frontend**: SvelteKit 2, Svelte 5, TypeScript
-- **Compiler**: Rust → WebAssembly via `wasm-bindgen` + `wasm-pack`
+- **Compiler**: Rust → WebAssembly via `wasm-bindgen`; the same compiler also builds native x86-64 executables (`typed-python-compiler/`)
 - **Editor**: CodeMirror 6 with Python syntax highlighting
 - **Styling**: Custom "Clarity" design system (CSS custom properties)
-- **Deployment**: Static site via `@sveltejs/adapter-static`
+- **Deployment**: Static site via `@sveltejs/adapter-static`, served by nginx in a container (`Dockerfile`)
 
-## Local Development
-
-### Prerequisites
-
-- Node.js 22+
-- Rust + `wasm-pack` (only needed if rebuilding the WASM module)
-
-### Setup
+## Running it
 
 ```sh
-cd compiler-ui
-npm install
-npm run dev
+docker build -t compiler-ui . && docker run --rm -p 8080:80 compiler-ui   # http://localhost:8080
 ```
 
-The app runs at `http://localhost:5173`.
-
-### Rebuilding WASM
-
-If you modify the Rust compiler:
-
-```sh
-cd wasm
-wasm-pack build --target web --release
-cp pkg/chocopy_wasm.js pkg/chocopy_wasm_bg.wasm ../static/wasm/
-```
-
-### Building for Production
-
-```sh
-npm run build
-```
-
-Output goes to `build/`. Serve statically or deploy to Vercel.
+The image builds the compiler to WebAssembly from source, so the Rust toolchain isn't needed on your machine for this. Developing it locally (with live reload, the tests, rebuilding the WASM) is covered in [docs/development.md](docs/development.md).
 
 ## Keyboard Shortcuts
 
@@ -86,11 +59,15 @@ Output goes to `build/`. Serve statically or deploy to Vercel.
 | `F10` | Step forward (or start stepping) |
 | `Escape` | Stop step-through execution |
 
-## Project Structure
+## How it works, in depth
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for detailed system design.
+[ARCHITECTURE.md](ARCHITECTURE.md) explains every part: the lexer, parser, type checker, x86-64 code generator, object files and debug information, the runtime and its garbage collector, the WebAssembly build, the interpreter and debugger, deployment and the test suites.
 
 ## Acknowledgments
 
 - **ChocoPy**: Rohan Padhye, Koushik Sen, Paul Hilfinger — UC Berkeley CS 164
 - Test suite under BSD 2-Clause License (Regents of University of California, 2017-2018)
+
+## License
+
+[MIT](LICENSE). The reference test programs in `tests/compiler/` come with their own license (`tests/compiler/LICENSE`).

@@ -49,7 +49,10 @@ fn lookup_source_line(proc_debug: &ProcedureDebug, offset: usize) -> Option<u32>
         return None;
     }
     // Find the last entry where code_pos <= offset
-    let idx = match proc_debug.lines.binary_search_by_key(&offset, |lm| lm.code_pos) {
+    let idx = match proc_debug
+        .lines
+        .binary_search_by_key(&offset, |lm| lm.code_pos)
+    {
         Ok(i) => i,
         Err(0) => return None,
         Err(i) => i - 1,
@@ -78,7 +81,9 @@ pub fn disassemble(code_set: &CodeSet, _source_lines: &[&str]) -> AssemblyOutput
         // Configure formatter
         formatter.options_mut().set_uppercase_mnemonics(false);
         formatter.options_mut().set_uppercase_registers(false);
-        formatter.options_mut().set_space_after_operand_separator(true);
+        formatter
+            .options_mut()
+            .set_space_after_operand_separator(true);
         formatter.options_mut().set_hex_prefix("0x");
         formatter.options_mut().set_hex_suffix("");
 

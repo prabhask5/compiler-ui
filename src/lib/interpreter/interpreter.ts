@@ -29,6 +29,7 @@ import {
   boolVal,
   strVal,
   noneVal,
+  RuntimeError,
   listVal,
   objectVal,
   isTruthy,
@@ -160,14 +161,6 @@ class ReturnSignal {
  *
  * @internal
  */
-class RuntimeError extends Error {
-  constructor(
-    message: string,
-    public location?: [number, number, number, number]
-  ) {
-    super(message);
-  }
-}
 
 /**
  * Metadata about a registered class, including inherited members.
@@ -430,7 +423,12 @@ export async function interpret(
             for (const s of stmt.body) await execStmt(s);
           }
         } else {
-          throw new RuntimeError('Cannot iterate over ' + iterable.kind, stmt.location);
+          throw new RuntimeError(
+            iterable.kind === 'none'
+              ? 'Operation on None: cannot iterate over None'
+              : 'Cannot iterate over ' + iterable.kind,
+            stmt.location
+          );
         }
         break;
       }
@@ -460,16 +458,25 @@ export async function interpret(
       env.set(target.name, value);
     } else if (target.kind === 'MemberExpr') {
       const obj = await evalExpr(target.object);
+      if (isNone(obj)) {
+        throw new RuntimeError(
+          `Operation on None: cannot set .${target.member.name} of None`,
+          target.location
+        );
+      }
       if (obj.kind !== 'object') {
         throw new RuntimeError('Cannot set attribute on non-object', target.location);
-      }
-      if (isNone(obj)) {
-        throw new RuntimeError('Cannot set attribute on None', target.location);
       }
       obj.attrs.set(target.member.name, value);
     } else if (target.kind === 'IndexExpr') {
       const list = await evalExpr(target.list);
       const index = await evalExpr(target.index);
+      if (isNone(list)) {
+        throw new RuntimeError(
+          'Operation on None: cannot assign to an index of None',
+          target.location
+        );
+      }
       if (list.kind !== 'list') {
         throw new RuntimeError('Cannot index non-list', target.location);
       }
@@ -559,16 +566,24 @@ export async function interpret(
           }
           return list.elements[index.value];
         }
-        throw new RuntimeError('Cannot index into ' + list.kind, expr.location);
+        throw new RuntimeError(
+          list.kind === 'none'
+            ? 'Operation on None: cannot index None'
+            : 'Cannot index into ' + list.kind,
+          expr.location
+        );
       }
 
       case 'MemberExpr': {
         const obj = await evalExpr(expr.object);
+        if (isNone(obj)) {
+          throw new RuntimeError(
+            `Operation on None: cannot read .${expr.member.name} of None`,
+            expr.location
+          );
+        }
         if (obj.kind !== 'object') {
           throw new RuntimeError('Cannot access attribute on non-object', expr.location);
-        }
-        if (isNone(obj)) {
-          throw new RuntimeError('Cannot access attribute on None', expr.location);
         }
         const attrVal = obj.attrs.get(expr.member.name);
         if (attrVal !== undefined) return attrVal;
@@ -581,11 +596,24 @@ export async function interpret(
 
       case 'MethodCallExpr': {
         const obj = await evalExpr(expr.method.object);
-        if (obj.kind !== 'object') {
-          throw new RuntimeError('Cannot call method on non-object', expr.location);
+        // Every class inherits object.__init__, which does nothing: calling it on a built-in value
+        // (42, "", [], True, object()) is valid ChocoPy and returns None. On None it is an error.
+        if (
+          expr.method.member.name === '__init__' &&
+          !isNone(obj) &&
+          (obj.kind !== 'object' || !classes.has(obj.className))
+        ) {
+          for (const arg of expr.args) await evalExpr(arg);
+          return noneVal();
         }
         if (isNone(obj)) {
-          throw new RuntimeError('Cannot call method on None', expr.location);
+          throw new RuntimeError(
+            `Operation on None: cannot call .${expr.method.member.name}() on None`,
+            expr.location
+          );
+        }
+        if (obj.kind !== 'object') {
+          throw new RuntimeError('Cannot call method on non-object', expr.location);
         }
         const methodName = expr.method.member.name;
         const classInfo = classes.get(obj.className);
@@ -674,13 +702,13 @@ export async function interpret(
           return intVal(left.value * right.value);
         case '//': {
           if (right.value === 0) throw new RuntimeError('Division by zero', expr.location);
-          return intVal(Math.trunc(left.value / right.value));
+          // Floor division, as in Python and ChocoPy: -7 // 2 is -4, not -3.
+          return intVal(Math.floor(left.value / right.value));
         }
         case '%': {
           if (right.value === 0) throw new RuntimeError('Division by zero', expr.location);
-          // Python-style modulo
-          const result = left.value % right.value;
-          return intVal(result >= 0 ? result : result + Math.abs(right.value));
+          // Python-style modulo: the result takes the divisor's sign (-7 % 3 is 2, 7 % -3 is -2).
+          return intVal(left.value - right.value * Math.floor(left.value / right.value));
         }
         case '<':
           return boolVal(left.value < right.value);
@@ -721,6 +749,12 @@ export async function interpret(
       }
     }
 
+    if (isNone(left) || isNone(right)) {
+      throw new RuntimeError(
+        `Operation on None: cannot apply ${expr.operator} to None`,
+        expr.location
+      );
+    }
     throw new RuntimeError(
       `Unsupported operation: ${left.kind} ${expr.operator} ${right.kind}`,
       expr.location
@@ -788,6 +822,7 @@ export async function interpret(
     if (name === 'int') return intVal(0);
     if (name === 'bool') return boolVal(false);
     if (name === 'str') return strVal('');
+    if (name === 'object' && !classes.has('object')) return objectVal('object');
 
     // Class instantiation
     const classInfo = classes.get(name);
