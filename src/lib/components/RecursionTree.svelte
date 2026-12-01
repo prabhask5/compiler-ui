@@ -14,7 +14,7 @@
    * - Collapsible subtrees for completed calls
    */
 
-  import type { RecursionNode } from '$lib/interpreter/interpreter';
+  import type { RecursionNode } from '#lib/interpreter/interpreter.js';
 
   /** Maximum nodes rendered before truncation. */
   const MAX_VISIBLE_NODES = 200;

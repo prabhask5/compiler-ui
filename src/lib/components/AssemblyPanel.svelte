@@ -6,7 +6,7 @@
    * annotations and bidirectional highlighting. Clicking an instruction
    * highlights the corresponding source line in the editor and AST.
    */
-  import type { AssemblyOutput } from '$lib/compiler/types';
+  import type { AssemblyOutput } from '#lib/compiler/types.js';
 
   let {
     assembly,

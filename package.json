@@ -6,8 +6,8 @@
 		"dev": "vite dev",
 		"build": "vite build",
 		"preview": "vite preview",
-		"check": "svelte-check --tsconfig ./tsconfig.json",
-		"check:watch": "svelte-check --tsconfig ./tsconfig.json --watch",
+		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"lint": "eslint src",
 		"lint:fix": "eslint src --fix",
 		"format": "prettier --write \"src/**/*.{js,ts,svelte,css,html}\" \"tests/**/*.ts\"",
@@ -15,26 +15,26 @@
 		"dead-code": "knip",
 		"dead-code:fix": "knip --fix",
 		"validate": "npm run check && npm run lint && npm run dead-code",
-		"test": "vitest run --config tests/vitest.config.ts",
+		"test": "svelte-kit sync && vitest run --config tests/vitest.config.ts",
 		"wasm": "bash scripts/build-wasm.sh"
 	},
 	"devDependencies": {
 		"@eslint/js": "^9.0.0",
-		"@sveltejs/adapter-static": "^3.0.0",
-		"@sveltejs/kit": "^2.0.0",
-		"@sveltejs/vite-plugin-svelte": "^5.0.0",
+		"@sveltejs/adapter-static": "^4.0.1",
+		"@sveltejs/kit": "^3.4.1",
+		"@sveltejs/vite-plugin-svelte": "^7.3.2",
 		"eslint": "^9.0.0",
 		"eslint-plugin-svelte": "^3.0.0",
 		"globals": "^17.0.0",
 		"knip": "^5.0.0",
 		"prettier": "^3.0.0",
 		"prettier-plugin-svelte": "^3.0.0",
-		"svelte": "^5.0.0",
-		"svelte-check": "^4.0.0",
-		"typescript": "^5.0.0",
-		"typescript-eslint": "^8.0.0",
-		"vite": "^6.0.0",
-		"vitest": "^3.2.7"
+		"svelte": "^5.57.1",
+		"svelte-check": "^4.7.9",
+		"typescript": "^6.0.0",
+		"typescript-eslint": "^8.74.0",
+		"vite": "^8.0.12",
+		"vitest": "^5.1.2"
 	},
 	"dependencies": {
 		"@codemirror/commands": "^6.0.0",
@@ -47,5 +47,8 @@
 		"lz-string": "^1.5.0"
 	},
 	"type": "module",
+	"imports": {
+		"#lib/*": "./src/lib/*"
+	},
 	"license": "MIT"
 }

@@ -10,7 +10,7 @@
    * corresponding editor range.
    */
   import { tick } from 'svelte';
-  import type { InterpreterOutput } from '$lib/interpreter/interpreter';
+  import type { InterpreterOutput } from '#lib/interpreter/interpreter.js';
 
   let {
     output,

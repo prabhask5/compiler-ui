@@ -1,30 +1,28 @@
+import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  plugins: [sveltekit()],
+  plugins: [
+    // SvelteKit 3 takes its options here; there is no svelte.config.js.
+    sveltekit({
+      preprocess: vitePreprocess(),
+      adapter: adapter({
+        fallback: 'index.html'
+      }),
+      version: {
+        pollInterval: 60000
+      }
+    })
+  ],
   server: {
     fs: {
       allow: ['wasm/pkg']
     }
   },
   build: {
-    rollupOptions: {
-      output: {
-        manualChunks: (id) => {
-          if (id.includes('node_modules')) {
-            if (id.includes('codemirror') || id.includes('@codemirror')) {
-              return 'vendor-codemirror';
-            }
-            if (id.includes('lz-string')) {
-              return 'vendor-lz-string';
-            }
-          }
-        }
-      }
-    },
     chunkSizeWarningLimit: 500,
-    minify: 'esbuild',
     target: 'es2020'
   }
 });

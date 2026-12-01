@@ -8,8 +8,8 @@
    * keyboard shortcut hints. Buttons are disabled while the WASM compiler is
    * loading or while a compile/run operation is in progress.
    */
-  import type { WasmState } from '$lib/compiler/wasm-loader';
-  import { examples } from '$lib/examples/programs';
+  import type { WasmState } from '#lib/compiler/wasm-loader.js';
+  import { examples } from '#lib/examples/programs.js';
 
   let {
     wasmState,

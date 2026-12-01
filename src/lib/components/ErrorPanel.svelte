@@ -9,8 +9,8 @@
    * or heuristic analysis), a chevron toggle reveals an explanatory commentary
    * paragraph below the error row.
    */
-  import type { CompilerError } from '$lib/compiler/types';
-  import type { EnrichedError } from '$lib/utils/error-commentary';
+  import type { CompilerError } from '#lib/compiler/types.js';
+  import type { EnrichedError } from '#lib/utils/error-commentary.js';
 
   let {
     errors,

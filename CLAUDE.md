@@ -33,4 +33,4 @@ A ChocoPy compiler in Rust (native x86-64 executables, and WebAssembly for the b
 - **wasm-bindgen**: the CLI must be exactly the crate's version in `wasm/Cargo.lock` (0.2.108); `scripts/build-wasm.sh` installs the matching one.
 - **Linkers**: Apple clang needs `-arch x86_64`; GNU and LLVM linkers on Linux reject it. Windows links with MSVC's `link.exe`.
 - **Browsers** compile WASM by streaming only when it is served as `application/wasm` (nginx's `mime.types` does).
-- Rust stable (edition 2024 for the compiler, 2021 for `wasm/`), Node 22, SvelteKit 2, Svelte 5, CodeMirror 6, iced-x86 1.21.
+- Rust stable (edition 2024 for the compiler, 2021 for `wasm/`), Node 22, SvelteKit 3 (options in `vite.config.ts`, `#lib` through `imports` in `package.json`), Vite 8, Svelte 5, CodeMirror 6, iced-x86 1.21.

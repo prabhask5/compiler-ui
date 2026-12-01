@@ -55,7 +55,7 @@ Two constraints shaped it. **One compiler, two targets:** the browser must show 
 **Tech stack:**
 - **Compiler and runtime:** Rust 2024 edition, with `serde` for the AST, `object` for object files, `gimli` for DWARF, its own CodeView writer, `cc` for linking and `iced-x86` for disassembly.
 - **Browser build:** `wasm-bindgen`.
-- **Playground:** SvelteKit 2 with Svelte 5 runes, built to static files by adapter-static, with CodeMirror 6 as the editor.
+- **Playground:** SvelteKit 3 with Svelte 5 runes (its options are in `vite.config.ts`; there is no `svelte.config.js`), built to static files by adapter-static, with CodeMirror 6 as the editor.
 - **Serving:** nginx in Docker.
 
 ## The compiler

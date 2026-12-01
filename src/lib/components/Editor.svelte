@@ -40,7 +40,7 @@
     defaultHighlightStyle
   } from '@codemirror/language';
   import { searchKeymap, highlightSelectionMatches } from '@codemirror/search';
-  import type { CompilerError } from '$lib/compiler/types';
+  import type { CompilerError } from '#lib/compiler/types.js';
 
   let {
     source = $bindable(''),

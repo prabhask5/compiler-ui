@@ -22,7 +22,14 @@
  * @see {@link IOHandler} for the I/O abstraction layer.
  */
 
-import type { Program, Declaration, Stmt, ExprNode, FuncDef, ClassDef } from '$lib/compiler/types';
+import type {
+  Program,
+  Declaration,
+  Stmt,
+  ExprNode,
+  FuncDef,
+  ClassDef
+} from '#lib/compiler/types.js';
 import type { Value } from './values';
 import {
   intVal,

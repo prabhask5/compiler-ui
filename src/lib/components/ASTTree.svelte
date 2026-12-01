@@ -7,8 +7,8 @@
    * is propagated down to all ASTNode instances so they react to the toggle
    * in unison.
    */
-  import type { Program } from '$lib/compiler/types';
-  import { collectTypedNodesBottomUp } from '$lib/utils/format';
+  import type { Program } from '#lib/compiler/types.js';
+  import { collectTypedNodesBottomUp } from '#lib/utils/format.js';
   import ASTNode from './ASTNode.svelte';
 
   let {
