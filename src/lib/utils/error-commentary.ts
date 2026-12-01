@@ -12,7 +12,7 @@
  * Order matters — more specific patterns (e.g. "argument type mismatch") appear
  * before broader ones (e.g. "not a function") to avoid false matches.
  */
-import type { CompilerError } from '$lib/compiler/types';
+import type { CompilerError } from '#lib/compiler/types.js';
 
 /**
  * A compiler error paired with an optional human-readable explanation.

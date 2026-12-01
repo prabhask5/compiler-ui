@@ -13,8 +13,8 @@
    * tuple, which the parent uses to highlight the corresponding editor range.
    * The component renders itself recursively for child nodes and array elements.
    */
-  import { getNodeCategory, getCategoryColor, formatValueType } from '$lib/compiler/types';
-  import { getNodeSummary, getNodeChildren } from '$lib/utils/format';
+  import { getNodeCategory, getCategoryColor, formatValueType } from '#lib/compiler/types.js';
+  import { getNodeSummary, getNodeChildren } from '#lib/utils/format.js';
   import ASTNode from './ASTNode.svelte';
 
   let {
@@ -83,7 +83,7 @@
   /** Formatted inferred type string for display in the type badge. */
   const inferredType = $derived(
     obj?.inferredType
-      ? formatValueType(obj.inferredType as import('$lib/compiler/types').ValueType)
+      ? formatValueType(obj.inferredType as import('#lib/compiler/types.js').ValueType)
       : ''
   );
 

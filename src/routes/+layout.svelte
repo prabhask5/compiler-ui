@@ -4,11 +4,11 @@
    *
    * Wraps all page content in a full-viewport flex container and imports the
    * global CSS reset/theme. When SvelteKit detects that a newer version of the
-   * app has been deployed (via the `$updated` store), a fixed banner appears
+   * app has been deployed (via `updated.current` from `$app/state`), a fixed banner appears
    * at the bottom of the screen offering Reload / Dismiss actions.
    */
   import '../app.css';
-  import { updated } from '$app/stores';
+  import { updated } from '$app/state';
 
   let { children } = $props();
 
@@ -20,7 +20,7 @@
   {@render children()}
 </div>
 
-{#if $updated && !dismissed}
+{#if updated.current && !dismissed}
   <div class="update-banner glass">
     <span>A new version of this page is available.</span>
     <div class="update-actions">

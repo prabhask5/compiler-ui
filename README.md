@@ -35,7 +35,7 @@ Source Code → WASM Module → Typed AST JSON → TypeScript Interpreter → Co
 
 ## Tech Stack
 
-- **Frontend**: SvelteKit 2, Svelte 5, TypeScript
+- **Frontend**: SvelteKit 3, Svelte 5, TypeScript
 - **Compiler**: Rust → WebAssembly via `wasm-bindgen`; the same compiler also builds native x86-64 executables (`typed-python-compiler/`)
 - **Editor**: CodeMirror 6 with Python syntax highlighting
 - **Styling**: Custom "Clarity" design system (CSS custom properties)

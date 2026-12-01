@@ -13,7 +13,7 @@
    * The active tab is controlled by the parent via the `activeTab` prop and
    * `onTabChange` callback, keeping state management centralized in +page.svelte.
    */
-  import type { CompileResult, AssemblyOutput } from '$lib/compiler/types';
+  import type { CompileResult, AssemblyOutput } from '#lib/compiler/types.js';
   import ASTTree from './ASTTree.svelte';
   import AssemblyPanel from './AssemblyPanel.svelte';
   import DocsPanel from './DocsPanel.svelte';

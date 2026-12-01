@@ -24,16 +24,16 @@
    * - Escape                -- Stop stepping
    */
   import { onMount } from 'svelte';
-  import { initWasm, onStateChange, type WasmState } from '$lib/compiler/wasm-loader';
-  import { compile, generateAssembly } from '$lib/compiler/compiler';
-  import type { CompileResult, CompilerError, AssemblyOutput } from '$lib/compiler/types';
-  import { examples } from '$lib/examples/programs';
-  import Editor from '$lib/components/Editor.svelte';
-  import Toolbar from '$lib/components/Toolbar.svelte';
-  import OutputPanel from '$lib/components/OutputPanel.svelte';
-  import ErrorPanel from '$lib/components/ErrorPanel.svelte';
-  import Divider from '$lib/components/Divider.svelte';
-  import Console from '$lib/components/Console.svelte';
+  import { initWasm, onStateChange, type WasmState } from '#lib/compiler/wasm-loader.js';
+  import { compile, generateAssembly } from '#lib/compiler/compiler.js';
+  import type { CompileResult, CompilerError, AssemblyOutput } from '#lib/compiler/types.js';
+  import { examples } from '#lib/examples/programs.js';
+  import Editor from '#lib/components/Editor.svelte';
+  import Toolbar from '#lib/components/Toolbar.svelte';
+  import OutputPanel from '#lib/components/OutputPanel.svelte';
+  import ErrorPanel from '#lib/components/ErrorPanel.svelte';
+  import Divider from '#lib/components/Divider.svelte';
+  import Console from '#lib/components/Console.svelte';
   import {
     interpret,
     StopExecution,
@@ -41,11 +41,11 @@
     type StepEvent,
     type CallTrackingOptions,
     type RecursionNode
-  } from '$lib/interpreter/interpreter';
-  import StepControls from '$lib/components/StepControls.svelte';
-  import VariablesPanel from '$lib/components/VariablesPanel.svelte';
-  import RecursionTree from '$lib/components/RecursionTree.svelte';
-  import { enrichErrors, type EnrichedError } from '$lib/utils/error-commentary';
+  } from '#lib/interpreter/interpreter.js';
+  import StepControls from '#lib/components/StepControls.svelte';
+  import VariablesPanel from '#lib/components/VariablesPanel.svelte';
+  import RecursionTree from '#lib/components/RecursionTree.svelte';
+  import { enrichErrors, type EnrichedError } from '#lib/utils/error-commentary.js';
   import { decompressFromEncodedURIComponent, compressToEncodedURIComponent } from 'lz-string';
 
   // --- Core application state (Svelte 5 runes) ---
