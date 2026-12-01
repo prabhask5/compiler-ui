@@ -262,3 +262,18 @@ export function defaultValue(typeName: string): Value {
       return noneVal();
   }
 }
+
+/**
+ * An error in the running program. Its message starts with the ChocoPy category the native
+ * runtime reports (`Invalid argument`, `Division by zero`, `Index out of bounds`,
+ * `Operation on None`), followed by a detail for the playground's readers. Raising it ends the
+ * program, as a native ChocoPy program exits.
+ */
+export class RuntimeError extends Error {
+  constructor(
+    message: string,
+    public location?: [number, number, number, number]
+  ) {
+    super(message);
+  }
+}

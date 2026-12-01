@@ -88,6 +88,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     opts.optflag("a", "ast", "Print bare AST");
     opts.optflag("t", "typed", "Print typed AST");
     opts.optflag("o", "obj", "Output object file without linking");
+    opts.optflag(
+        "s",
+        "static",
+        "Link the C runtime statically (Linux and macOS)",
+    );
 
     let matches = match opts.parse(&args[1..]) {
         Ok(m) => m,

@@ -3,9 +3,9 @@
 use super::debug::*;
 use super::gimli_writer::*;
 use super::*;
+use crate::common::object::*;
 use gimli::{constants::*, write::*, *};
 use std::collections::HashMap;
-use crate::common::object::*;
 
 fn dwarf_add_base_type(
     dwarf: &mut DwarfUnit,

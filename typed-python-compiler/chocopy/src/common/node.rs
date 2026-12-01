@@ -187,7 +187,7 @@ pub struct ClassValueType {
 
 impl Display for ClassValueType {
     fn fmt(&self, f: &mut Formatter<'_>) -> fmt::Result {
-        write!(f, "{}", &self.class_name)
+        write!(f, "{}", self.class_name)
     }
 }
 

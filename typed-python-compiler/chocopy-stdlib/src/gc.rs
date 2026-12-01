@@ -129,10 +129,12 @@ pub unsafe fn perform_mark_and_sweep_gc(stack_frame_base: *const u64, stack_poin
                 *cursor = (*object_ptr).gc_next;
 
                 // Compute size of object in allocation units.
-                let size_units = calculate_size((*object_ptr).prototype, || (*(object_ptr as *mut ArrayObject)).len);
+                let size_units = calculate_size((*object_ptr).prototype, || {
+                    (*(object_ptr as *mut ArrayObject)).len
+                });
 
                 // Reclaim memory by dropping the boxed slice.
-                drop(Box::from_raw(std::slice::from_raw_parts_mut(
+                drop(Box::from_raw(std::ptr::slice_from_raw_parts_mut(
                     object_ptr as *mut AllocUnit,
                     size_units,
                 )));
@@ -143,6 +145,7 @@ pub unsafe fn perform_mark_and_sweep_gc(stack_frame_base: *const u64, stack_poin
 
         // Update GC state after sweeping.
         GC_HEAD.with(|gc_head| gc_head.set(head));
-        CURRENT_SPACE.with(|current_space| current_space.set(current_space.get() - reclaimed_units));
+        CURRENT_SPACE
+            .with(|current_space| current_space.set(current_space.get() - reclaimed_units));
     }
 }

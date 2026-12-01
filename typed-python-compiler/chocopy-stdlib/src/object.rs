@@ -30,7 +30,7 @@ pub struct Object {
     pub prototype: *const Prototype,
     pub gc_is_marked: u8, // In mark and sweep, represents if this object is marked for usage.
     pub gc_next: Option<NonNull<Object>>, // A pointer to the next allocated object in the heap, forming a singly linked list of all heap-allocated, GC-managed objects.
-    // ... Object attributes (right after header in memory).
+                                          // ... Object attributes (right after header in memory).
 }
 
 #[repr(C)] // Makes sure the struct is not reordered by the Rust compiler.
@@ -38,14 +38,14 @@ pub struct Object {
 pub struct ArrayObject {
     pub object: Object,
     pub len: u64, // Gets the number of elements in the array. Different from size in the prototype (< 0 for array objects).
-    // ... Array elements (right after header in memory).
+                  // ... Array elements (right after header in memory).
 }
 
 #[repr(C)] // Makes sure the struct is not reordered by the Rust compiler.
 pub struct InitParam {
     pub bottom_frame: *const u64, // Stack base pointer, used for stack walking.
     pub global_section: *const u64, // Pointer to global/static variables.
-    pub global_size: u64, // Size of global memory (in bytes).
-    pub global_map: *const u8, // Bitmap of which globals are GC roots.
+    pub global_size: u64,         // Size of global memory (in bytes).
+    pub global_map: *const u8,    // Bitmap of which globals are GC roots.
     pub str_prototype: *const Prototype, // Metadata for allocating string objects.
 }

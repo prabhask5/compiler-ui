@@ -84,8 +84,8 @@ pub unsafe extern "C" fn alloc_obj(
         let size = calculate_size(prototype, || len);
 
         // Allocate raw memory for the object
-        let pointer = Box::into_raw(vec![AllocUnit(0); size].into_boxed_slice())
-            as *mut AllocUnit as *mut Object;
+        let pointer = Box::into_raw(vec![AllocUnit(0); size].into_boxed_slice()) as *mut AllocUnit
+            as *mut Object;
 
         // Update GC memory tracking
         CURRENT_SPACE.with(|current_space| current_space.set(current_space.get() + size));
@@ -268,7 +268,9 @@ pub mod crt0_glue {
     /// - Assumes a valid `$chocopy_main` symbol exists.
     #[unsafe(export_name = "main")]
     pub unsafe extern "C" fn entry_point() -> i32 {
-        unsafe { chocopy_main(); }
+        unsafe {
+            chocopy_main();
+        }
         0
     }
 }

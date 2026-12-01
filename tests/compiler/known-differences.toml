@@ -1,0 +1,17 @@
+# Reference-corpus cases where this compiler differs from the course's reference compiler on
+# purpose or by design. tests/test_compiler_corpus.py fails if any of these starts matching
+# (remove it here) or if anything not listed differs.
+
+[pa1]
+"bad_assign_expr1.py" = "after a syntax error the parser recovers at a different point, so the next statement starts at another column"
+"bad_assign_expr2.py" = "different syntax-error recovery: the recovered statements differ"
+"bad_func_def.py" = "different syntax-error recovery: one error fewer is reported for the same broken definition"
+"bad_indentation.py" = "each mis-indented line is reported as its own error, where the reference reports one per block"
+"bad_stmt.py" = "different syntax-error recovery: one fewer statement survives"
+
+[pa2]
+"bad_method.py" = "the error is located at the start of the expression, the reference at its operator"
+"bad_semantic.py" = "errors are reported in source order; the reference reports some declaration errors last"
+"bad_strings.py" = "the error is located at the start of the expression, the reference at its operator"
+"bad_types.py" = "the error is located at the start of the expression, the reference at its operator"
+

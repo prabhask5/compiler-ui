@@ -1,3 +1,5 @@
+#[allow(dead_code)]
+pub mod asm_text;
 #[cfg(feature = "native")]
 mod codeview;
 #[cfg(feature = "native")]
@@ -8,8 +10,6 @@ mod dwarf;
 mod gimli_writer;
 #[allow(dead_code)]
 mod x64;
-#[allow(dead_code)]
-pub mod asm_text;
 
 use crate::common::local_env::*;
 use crate::common::node::*;
@@ -122,7 +122,7 @@ impl std::fmt::Display for TypeDebug {
         for _ in 0..self.array_level {
             write!(f, "[")?;
         }
-        write!(f, "{}", &self.core_name)?;
+        write!(f, "{}", self.core_name)?;
         for _ in 0..self.array_level {
             write!(f, "]")?;
         }
@@ -275,8 +275,8 @@ impl CodeSet {
             .chain(self.globals_debug.iter().map(|global| &global.var_type))
             .chain(
                 self.classes_debug
-                    .iter()
-                    .flat_map(|(_, class)| class.used_types()),
+                    .values()
+                    .flat_map(|class| class.used_types()),
             )
     }
 
@@ -671,9 +671,12 @@ pub fn link(
         }
         Platform::Linux | Platform::Macos => {
             let mut command = std::process::Command::new("cc");
+            // `-arch` is Apple clang's flag; GCC and Linux clang reject it, and the code is
+            // x86-64 on Linux anyway.
+            if matches!(platform, Platform::Macos) {
+                command.args([OsStr::new("-arch"), OsStr::new("x86_64")]);
+            }
             command.args([
-                OsStr::new("-arch"),
-                OsStr::new("x86_64"),
                 OsStr::new("-o"),
                 OsStr::new(path),
                 obj_path.as_os_str(),
@@ -698,10 +701,26 @@ pub fn link(
             eprintln!("STDERR from linker:");
             std::io::stderr().write_all(&ld_output.stderr).unwrap();
         }
+        return Err(LinkError(ld_output.status.to_string()).into());
     }
 
     Ok(())
 }
+
+/// The linker ran and failed. The compiler must exit non-zero: no executable was written.
+#[cfg(feature = "native")]
+#[derive(Debug)]
+struct LinkError(String);
+
+#[cfg(feature = "native")]
+impl std::fmt::Display for LinkError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "linking failed ({})", self.0)
+    }
+}
+
+#[cfg(feature = "native")]
+impl std::error::Error for LinkError {}
 
 #[cfg(feature = "native")]
 pub fn codegen(

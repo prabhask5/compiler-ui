@@ -91,13 +91,12 @@ impl AssignStmt {
                         self.targets[i].add_error(errors, msg);
                     }
                 }
-                ExprContent::IndexExpr(index_expr) => {
+                ExprContent::IndexExpr(index_expr)
                     if index_expr.list.get_type() == &*TYPE_STR
-                        && self.targets[i].base().error_msg.is_none()
-                    {
-                        let msg = error_str_index_assign();
-                        self.targets[i].add_error(errors, msg);
-                    }
+                        && self.targets[i].base().error_msg.is_none() =>
+                {
+                    let msg = error_str_index_assign();
+                    self.targets[i].add_error(errors, msg);
                 }
                 _ => (),
             }

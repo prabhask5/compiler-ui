@@ -8,18 +8,16 @@ pub fn init() {
 #[wasm_bindgen]
 pub fn parse(source: &str) -> String {
     let ast = chocopy::core::frontend::process_str(source);
-    serde_json::to_string(&ast).unwrap_or_else(|e| {
-        format!(r#"{{"error":"Serialization failed: {}"}}"#, e)
-    })
+    serde_json::to_string(&ast)
+        .unwrap_or_else(|e| format!(r#"{{"error":"Serialization failed: {}"}}"#, e))
 }
 
 #[wasm_bindgen]
 pub fn typecheck(source: &str) -> String {
     let ast = chocopy::core::frontend::process_str(source);
     let typed = chocopy::core::typecheck::check(ast);
-    serde_json::to_string(&typed).unwrap_or_else(|e| {
-        format!(r#"{{"error":"Serialization failed: {}"}}"#, e)
-    })
+    serde_json::to_string(&typed)
+        .unwrap_or_else(|e| format!(r#"{{"error":"Serialization failed: {}"}}"#, e))
 }
 
 #[wasm_bindgen]
@@ -45,7 +43,8 @@ pub fn generate_assembly(source: &str) -> String {
     if !typed.errors.errors.is_empty() {
         return r#"{"error":"Program has errors"}"#.to_string();
     }
-    let code_set = chocopy::core::codegen::gen_code_set(typed, chocopy::core::codegen::Platform::Linux);
+    let code_set =
+        chocopy::core::codegen::gen_code_set(typed, chocopy::core::codegen::Platform::Linux);
     let source_lines: Vec<&str> = source.lines().collect();
     let output = chocopy::core::codegen::asm_text::disassemble(&code_set, &source_lines);
     serde_json::to_string(&output).unwrap_or_default()

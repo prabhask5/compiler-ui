@@ -44,8 +44,8 @@ pub const ARRAY_ELEMENT_OFFSET: u32 = ARRAY_LEN_OFFSET + 8;
 pub struct InitParam {
     pub bottom_frame: *const u64, // Stack base pointer, used for stack walking.
     pub global_section: *const u64, // Pointer to global/static variables.
-    pub global_size: u64, // Size of global memory (in bytes).
-    pub global_map: *const u8, // Bitmap of which globals are GC roots.
+    pub global_size: u64,         // Size of global memory (in bytes).
+    pub global_map: *const u8,    // Bitmap of which globals are GC roots.
     pub str_prototype: *const Prototype, // Metadata for allocating string objects.
 }
 

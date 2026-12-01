@@ -2,9 +2,13 @@ node_modules
 build
 .svelte-kit
 .git
-.husky
+.githooks
+.github
 .env
 .env.*
 wasm/target
-typed-python-compiler
+typed-python-compiler/target
+static/wasm
+tests
+docs
 *.md
