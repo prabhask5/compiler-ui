@@ -25,7 +25,7 @@ A ChocoPy compiler in Rust (native x86-64 executables, and WebAssembly for the b
 - **Object layout constants** (`common/object.rs`) are shared by the code generator and the runtime; a change to either side changes both.
 - **The GC depends on the code generator**: every call that can allocate must be followed by `emit_ref_map()`, and frames must keep `rbp` chained. A missing map is a crash in someone else's program.
 - **Never commit build output**: `static/wasm/`, `wasm/pkg/`, `target/` are built (and ignored).
-- `cargo fmt` and `clippy -D warnings` for Rust; Prettier, ESLint, svelte-check and knip for TypeScript and Svelte. The pre-push hook runs the quick ones.
+- `cargo fmt` and `clippy -D warnings` for Rust; Prettier, ESLint, svelte-check and knip for TypeScript and Svelte.
 - Update ARCHITECTURE.md in the same pull request as a change to how something works.
 
 ## Outside programs
