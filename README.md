@@ -39,7 +39,7 @@ Source Code → WASM Module → Typed AST JSON → TypeScript Interpreter → Co
 - **Compiler**: Rust → WebAssembly via `wasm-bindgen`; the same compiler also builds native x86-64 executables (`typed-python-compiler/`)
 - **Editor**: CodeMirror 6 with Python syntax highlighting
 - **Styling**: Custom "Clarity" design system (CSS custom properties)
-- **Deployment**: Static site via `@sveltejs/adapter-static`, served by nginx in a container (`Dockerfile`, run by `docker-compose.yml`)
+- **Deployment**: Static site via `@sveltejs/adapter-static`, served by nginx in a container (`Dockerfile`; `docker-compose.yml` runs it)
 
 ## Running it
 
