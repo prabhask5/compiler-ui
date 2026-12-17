@@ -283,7 +283,7 @@ The image (`Dockerfile`) is built in three stages:
 - Unknown paths fall back to `index.html` for client-side routes.
 - gzip covers JavaScript, CSS, JSON, SVG and WASM.
 
-There's no server-side code and no state. The image is deployed by Dokploy on every merge to `main`, behind Traefik for TLS.
+There's no server-side code and no state. `docker-compose.yml` is the deployment: `docker compose up -d --build` builds the image and serves it on port 8080, with a reverse proxy in front for TLS. Redeploying after a merge to `main` is the same command.
 
 ## Testing and CI
 

@@ -1,0 +1,9 @@
+# Runs the playground on http://localhost:8080. This file is the whole deployment: on a server,
+# put HTTPS in front of the published port (or set PORT=127.0.0.1:8080 and use a reverse proxy).
+services:
+  compiler-ui:
+    build: .
+    image: compiler-ui:latest
+    restart: unless-stopped
+    ports:
+      - '${PORT:-8080}:80'
