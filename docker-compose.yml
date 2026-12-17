@@ -1,0 +1,10 @@
+# Runs the playground on http://localhost:8080, for any host that takes a compose file (hosts that
+# build the Dockerfile need only port 80). On a server, put HTTPS in front of the published port
+# (PORT=127.0.0.1:8080 keeps it local behind a reverse proxy).
+services:
+  compiler-ui:
+    build: .
+    image: compiler-ui:latest
+    restart: unless-stopped
+    ports:
+      - '${PORT:-8080}:80'

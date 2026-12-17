@@ -65,4 +65,4 @@ Pull requests run the shared pipeline from [prabhask5/standards](https://github.
 - `web-build` (WASM and site)
 - `image`
 
-`ci / required` must pass before merging. A merge to `main` deploys the image through Dokploy.
+`ci / required` must pass before merging. A merge to `main` is deployed by the host rebuilding the image (from the `Dockerfile`, or `docker compose up -d --build`).

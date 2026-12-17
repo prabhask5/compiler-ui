@@ -39,12 +39,12 @@ Source Code → WASM Module → Typed AST JSON → TypeScript Interpreter → Co
 - **Compiler**: Rust → WebAssembly via `wasm-bindgen`; the same compiler also builds native x86-64 executables (`typed-python-compiler/`)
 - **Editor**: CodeMirror 6 with Python syntax highlighting
 - **Styling**: Custom "Clarity" design system (CSS custom properties)
-- **Deployment**: Static site via `@sveltejs/adapter-static`, served by nginx in a container (`Dockerfile`)
+- **Deployment**: Static site via `@sveltejs/adapter-static`, served by nginx in a container (`Dockerfile`; `docker-compose.yml` runs it)
 
 ## Running it
 
 ```sh
-docker build -t compiler-ui . && docker run --rm -p 8080:80 compiler-ui   # http://localhost:8080
+docker compose up -d --build   # http://localhost:8080
 ```
 
 The image builds the compiler to WebAssembly from source, so the Rust toolchain isn't needed on your machine for this. Developing it locally (with live reload, the tests, rebuilding the WASM) is covered in [docs/development.md](docs/development.md).
