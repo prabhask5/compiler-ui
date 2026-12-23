@@ -294,7 +294,7 @@ There's no server-side code and no state. Any container host can run it, from th
 | Code generation corpus | same (pa3) | 105 programs compile, link and run natively, printing exactly the expected output for the given standard input. The expectations come from `#!` / `#<->#` blocks in the sources (several cases per file), else the `.s.result` files |
 | Interpreter corpus | `tests/interpreter/corpus.test.ts` (Vitest) | the same 105 programs run through the playground's interpreter from the compiler's typed AST, with the same inputs and outputs. Runtime errors count as equal when the output before them matches and the message starts with the native one |
 | Unit tests | `cargo test` | lexer details, the generator, node serialization |
-| Image | `tests/image.test.sh` | the image builds from source (WASM included), serves the shell, client routes, the compiler as `application/wasm` with a WebAssembly header, and the cache headers |
+| Image | `tests/image.toml` | the image builds from source (WASM included), serves the shell, client routes, the compiler as `application/wasm` with a WebAssembly header, and the cache headers |
 | Static | CI | Prettier, ESLint, svelte-check, knip; rustfmt and clippy with warnings as errors |
 
 `tests/compiler/known-differences.toml` lists the 9 corpus cases where this compiler deliberately or structurally differs from the reference, each with its reason:
@@ -307,13 +307,7 @@ A listed case that starts matching fails the test, so the list can't go stale.
 - **Native:** executables couldn't be built at all, because of an undeclared `-s` option, a macOS-only linker flag used on Linux, and link failures that exited 0.
 - **Interpreter:** negative integer division and modulo gave wrong answers; `object()` and `__init__` on built-in values were missing; `print(None)` printed instead of failing; built-in errors let the program continue.
 
-CI is the shared pipeline of [prabhask5/standards](https://github.com/prabhask5/standards), configured in `tests/ci.toml`:
-- `web-static` and `rust`
-- `compiler-corpus` and `interpreter-corpus`, each building the native compiler
-- `web-build`, which builds the WASM and the site
-- `image`
-
-`ci / required` must pass to merge. The pre-push hook runs Prettier, ESLint and rustfmt.
+CI is [prabhask5/standards](https://github.com/prabhask5/standards), which finds the suites by itself; `tests/ci.toml` only says that both corpora need the native compiler built. A failed test runs once more by itself and is reported as flaky if it then passes, a test file nothing would run fails the build, and `ci / required` must pass to merge.
 
 ## Limits and future work
 

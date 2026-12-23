@@ -1,0 +1,33 @@
+# What the production image must answer: built from source, the WASM compiler included. Checked by
+# standards (`standards run image`, needs Docker).
+health = "/healthz"
+
+[[check]]
+name = "health"
+path = "/healthz"
+body = "ok"
+
+[[check]]
+name = "the app shell"
+path = "/"
+
+[[check]]
+name = "client-side routes fall back to the shell"
+path = "/some/route"
+
+[[check]]
+name = "the compiler's glue"
+path = "/wasm/chocopy_wasm.js"
+
+[[check]]
+name = "the compiler is WebAssembly, of the type streaming needs, and revalidates on every load"
+path = "/wasm/chocopy_wasm_bg.wasm"
+binary = true
+matches = '\A\x00asm'
+headers = { Content-Type = "application/wasm", Cache-Control = "no-cache" }
+
+[[check]]
+name = "hashed assets are immutable"
+path = "/"
+follow = '/_app/immutable/[^"]*\.js'
+headers = { Cache-Control = "public, max-age=31536000, immutable" }

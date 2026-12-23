@@ -47,22 +47,16 @@ cargo build --release
 cargo test --manifest-path typed-python-compiler/Cargo.toml --workspace   # unit tests
 python3 -m unittest -v tests.test_compiler_corpus                         # the corpus against the native compiler (builds it)
 npm test                                                                  # the pa3 corpus through the playground's interpreter (builds the compiler)
-tests/image.test.sh                                                       # the production image (needs Docker)
+standards run image                                                       # the production image (needs Docker)
 npm run validate                                                          # svelte-check, ESLint, knip
 ```
 
 Set `CHOCOPY=typed-python-compiler/target/release/chocopy` to skip the rebuild in the corpus tests.
 
-Every test lives in `tests/`, and `tests/ci.toml` says which CI stage runs it. A new test file must match a stage's `covers`, or CI fails. A corpus case that differs on purpose goes in `tests/compiler/known-differences.toml` with its reason.
+Every test lives in `tests/` and is found and run by itself; nothing lists it. With [`standards`](https://github.com/prabhask5/standards#on-your-computer) installed, `standards suites` shows what is run, and `standards check` runs the format, the lint and the tests your change can affect, as the pre-push hook does before every push (skip it once with `git push --no-verify`). A corpus case that differs on purpose goes in `tests/compiler/known-differences.toml` with its reason.
 
-Before every push, `.githooks/pre-push` runs the quick checks from `tests/ci.toml` (`[quick]`): Prettier, ESLint and rustfmt. To skip it once, use `git push --no-verify`. `npm run format` and `cargo fmt` fix formatting.
+`npm run format` and `cargo fmt` fix formatting.
 
 ## CI and deploys
 
-Pull requests run the shared pipeline from [prabhask5/standards](https://github.com/prabhask5/standards):
-- `web-static` and `rust`
-- `compiler-corpus` and `interpreter-corpus`
-- `web-build` (WASM and site)
-- `image`
-
-`ci / required` must pass before merging. A merge to `main` is deployed by the host rebuilding the image (from the `Dockerfile`, or `docker compose up -d --build`).
+Pull requests are tested by [prabhask5/standards](https://github.com/prabhask5/standards), which finds this repository's tests: format, lint, types and unused code of the site and of the Rust code, both corpora, and the image, which builds the WASM and the site from source. `ci / required` must pass before merging. A merge to `main` is deployed by the host rebuilding the image (from the `Dockerfile`, or `docker compose up -d --build`).
