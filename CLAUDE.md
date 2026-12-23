@@ -14,7 +14,7 @@ A ChocoPy compiler in Rust (native x86-64 executables, and WebAssembly for the b
 | `src/lib/interpreter/` | The tree-walking interpreter the playground runs programs with |
 | `src/lib/components/`, `src/routes/` | The UI (one page, state in `+page.svelte`) |
 | `tests/compiler/` | The ChocoPy reference corpus (pa1–pa3) and `known-differences.toml` |
-| `tests/test_compiler_corpus.py`, `tests/interpreter/`, `tests/image.test.sh` | The corpus against the native compiler, the corpus through the interpreter, the image |
+| `tests/test_compiler_corpus.py`, `tests/interpreter/`, `tests/image.toml` | The corpus against the native compiler, the corpus through the interpreter, the image |
 
 ## Rules
 
