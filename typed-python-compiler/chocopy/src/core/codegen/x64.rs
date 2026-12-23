@@ -392,8 +392,8 @@ impl<'a> Emitter<'a> {
     }
 
     pub fn emit_string_literal(&mut self, s: &str) {
-        // TODO: instead of allocating the object and copying the string on fly,
-        //       put the string object in constant area
+        // The object is allocated and its bytes copied each time the literal is evaluated; it is
+        // not kept in a constant area.
 
         // mov rsi,{len}
         self.emit(&[0x48, 0xc7, 0xc6]);
